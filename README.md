@@ -98,6 +98,37 @@ Store); set the production API in `eas.json` first.
 
 Face ID / fingerprint lock needs a real build (not Expo Go).
 
+## Over-the-air (OTA) updates
+
+The app is the Expo project [`@sysnac/physio360`](https://expo.dev/accounts/sysnac/projects/physio360)
+and uses `expo-updates`:
+- **Channel:** every build listens on the `production` channel. For local Gradle builds this is
+  `updates.requestHeaders` in `app.json`; for EAS builds it is `channel` in `eas.json`.
+- **Runtime:** the runtime is the app `version` (`runtimeVersion.policy: appVersion`).
+- **When updates apply:** a build checks for an update on launch, downloads it, and uses it from
+  the next launch.
+
+Push a JavaScript-only change (screens, text, styles, logic) to every installed app:
+
+```bash
+npx eas-cli@latest update --channel production --environment production --message "What changed"
+```
+
+Rules:
+- **Native changes need a new APK.** New native packages, permissions, `app.json` plugin, icon
+  or splash changes cannot go over the air. For these, bump `version` in `app.json`, which
+  starts a new runtime, and build and ship a new APK. Updates only reach builds with the same
+  `version`.
+- **Deploy the backend first.** The app talks to the live API, so if an update relies on new
+  API endpoints, deploy the backend before publishing.
+- **Builds from before OTA can't update.** APKs built before `expo-updates` was added (October
+  2026) never receive updates; install a new build once.
+- **Test builds receive updates too.** A test build pointed at a local server (emulator,
+  `EXPO_PUBLIC_API_URL=...`) would also download production updates, which use the live API.
+  Before `prebuild`, change its `expo-channel-name` to `test`.
+- **Rolling back:** `npx eas-cli@latest update:rollback`, or republish an earlier update from
+  the Expo dashboard.
+
 ## Checks
 
 ```bash

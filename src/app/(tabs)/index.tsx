@@ -8,7 +8,7 @@ import { ClockCard } from '@/components/ClockCard';
 import { Avatar, Card, Empty, Row, Screen, SectionTitle, Stat, T, type IconName } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/auth';
-import { dayLabel, greeting, money, moneyCompact, ROLE_LABELS, todayIn } from '@/lib/format';
+import { dayLabel, greeting, money, moneyCompact, ROLE_LABELS, time12, todayIn } from '@/lib/format';
 import { useLightStatusBar } from '@/lib/statusBar';
 import { colors, radius } from '@/lib/theme';
 import type { Appointment, LeaveRequest, OnlineBooking } from '@/lib/types';
@@ -19,6 +19,7 @@ interface Dashboard {
     active_patients: { value: number; change_pct: number | null };
     revenue_month_minor?: { value: number; change_pct: number | null };
     pending_payments?: { count: number; amount_minor: number };
+    today?: { sessions_done: number; pending: number; no_show: number; new_patients: number; revenue_minor?: number };
   };
   today: Appointment[];
 }
@@ -57,13 +58,18 @@ export default function HomeScreen() {
   const k = dash.data?.kpis;
   const mine = s.user.is_practitioner && !manager;
   const today = (dash.data?.today ?? []).filter((a) => !mine || a.practitioner?.id === s.user.id);
+  const next = today.find((a) => ['scheduled', 'confirmed', 'checked_in', 'in_progress'].includes(a.status));
+  const myDone = today.filter((a) => a.status === 'completed').length;
+  const myPending = today.filter((a) => ['scheduled', 'confirmed', 'checked_in', 'in_progress'].includes(a.status)).length;
 
   const quick: { icon: IconName; label: string; to: string; show: boolean }[] = [
     { icon: 'calendar-number-outline', label: 'Book', to: '/appointment/new', show: s.can('appointments.manage') },
     { icon: 'person-add-outline', label: 'New patient', to: '/patient/new', show: s.can('patients.manage') },
+    { icon: 'chatbubbles-outline', label: 'Enquiries', to: '/enquiries', show: s.can('enquiries.manage') },
     { icon: 'globe-outline', label: 'Online', to: '/bookings', show: s.can('appointments.manage') },
     { icon: 'receipt-outline', label: 'Billing', to: '/billing', show: s.can('billing.view') },
     { icon: 'airplane-outline', label: 'Leave', to: '/leave/apply', show: true },
+    { icon: 'bar-chart-outline', label: 'Reports', to: '/reports', show: s.can('reports.view') },
     { icon: 'people-circle-outline', label: 'Team', to: '/staff', show: manager },
   ];
 
@@ -74,7 +80,7 @@ export default function HomeScreen() {
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }}>
             <T kind="small" style={{ color: '#B9CCC6' }}>{dayLabel(todayIn(tz), true)} · {s.tenant.name}</T>
-            <T kind="title" style={{ color: '#fff', marginTop: 4 }}>{greeting(tz)}, {s.user.name.replace(/^Dr\.\s*/, 'Dr. ').split(' ').slice(0, 2).join(' ')}</T>
+            <T kind="title" style={{ color: '#fff', marginTop: 4, fontSize: 23, fontWeight: '600' }}>{greeting(tz)}, {s.user.name.replace(/^Dr\.\s*/, 'Dr. ').split(' ').slice(0, 2).join(' ')}</T>
             <T kind="small" style={{ color: colors.mint, marginTop: 2 }}>{ROLE_LABELS[s.role] ?? s.role}</T>
           </View>
           <Pressable onPress={() => router.push('/profile')} accessibilityLabel="Profile">
@@ -95,17 +101,41 @@ export default function HomeScreen() {
 
         {k && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-            <Stat label={mine ? 'My appointments today' : "Today's appointments"} value={mine ? today.length : k.today_appointments.value} icon="calendar" onPress={s.can('appointments.view') ? () => router.push('/schedule') : undefined} />
-            {finance && k.revenue_month_minor ? (
-              <Stat label="Revenue this month" value={moneyCompact(k.revenue_month_minor.value, s.tenant.currency)} icon="trending-up" tone="violet" hint={k.revenue_month_minor.change_pct != null ? `${k.revenue_month_minor.change_pct > 0 ? '+' : ''}${k.revenue_month_minor.change_pct}% vs last month` : undefined} />
-            ) : (
-              <Stat label="Active patients" value={k.active_patients.value} icon="people" tone="info" />
+            {finance && k.today?.revenue_minor != null && (
+              <Stat label="Revenue today" value={moneyCompact(k.today.revenue_minor, s.tenant.currency)} icon="cash" tone="success" hint={k.revenue_month_minor ? `${moneyCompact(k.revenue_month_minor.value, s.tenant.currency)} this month` : undefined} onPress={s.can('reports.view') ? () => router.push('/reports') : undefined} />
             )}
+            <Stat label={mine ? 'My sessions done' : 'Sessions done'} value={mine ? myDone : (k.today?.sessions_done ?? 0)} icon="checkmark-done" onPress={s.can('appointments.view') ? () => router.push('/schedule') : undefined} />
+            <Stat label={mine ? 'My pending today' : 'Pending today'} value={mine ? myPending : (k.today?.pending ?? k.today_appointments.value)} icon="time" tone="warning" onPress={s.can('appointments.view') ? () => router.push('/schedule') : undefined} />
+            {!mine && <Stat label="New patients today" value={k.today?.new_patients ?? 0} icon="person-add" tone="info" onPress={s.can('patients.view') ? () => router.push('/patients') : undefined} />}
             {finance && k.pending_payments && (
-              <Stat label="Pending payments" value={k.pending_payments.count} icon="wallet" tone="warning" hint={money(k.pending_payments.amount_minor, s.tenant.currency)} onPress={() => router.push('/billing')} />
+              <Stat label="Pending payments" value={k.pending_payments.count} icon="wallet" tone="violet" hint={money(k.pending_payments.amount_minor, s.tenant.currency)} onPress={() => router.push('/billing')} />
             )}
-            {finance && <Stat label="Active patients" value={k.active_patients.value} icon="people" tone="info" />}
+            {mine && <Stat label="Active patients" value={k.active_patients.value} icon="people" tone="info" />}
           </View>
+        )}
+
+        {next && (
+          <>
+            <SectionTitle title="Next appointment" />
+            <Card style={{ gap: 10, borderColor: colors.primary, borderWidth: 1.5 }}>
+              <Pressable onPress={() => router.push(`/appointment/${next.id}`)} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <View style={{ flex: 1 }}>
+                    <T kind="subheading">{next.patient?.full_name}</T>
+                    <T kind="small">{[time12(next.local_start), next.service?.name, mine ? null : next.practitioner?.name].filter(Boolean).join(' · ')}</T>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={colors.subtle} />
+                </Row>
+              </Pressable>
+              {s.can('clinical.write') && next.patient && (
+                <Pressable onPress={() => router.push({ pathname: '/patient/note', params: { patientId: String(next.patient!.id), appointmentId: String(next.id), patientName: next.patient!.full_name } })} accessibilityRole="button"
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 11, borderRadius: radius.md, backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 })}>
+                  <Ionicons name="play" size={16} color="#fff" />
+                  <T kind="label" style={{ color: '#fff' }}>Start session</T>
+                </Pressable>
+              )}
+            </Card>
+          </>
         )}
 
         <SectionTitle title="Quick actions" />

@@ -48,7 +48,7 @@ export default function LoginScreen() {
             </View>
             <View>
               <T kind="title" style={{ color: '#fff', fontSize: 24 }}>Physio360</T>
-              <T kind="small" style={{ color: colors.mint, letterSpacing: 1.2, fontSize: 11, fontWeight: '700' }}>BY SYSNAC</T>
+              <T kind="small" style={{ color: colors.mint, letterSpacing: 1.2, fontSize: 11, fontWeight: '600' }}>BY SYSNAC</T>
             </View>
           </Row>
           <T kind="title" style={{ color: '#fff', marginTop: 28 }}>Welcome back</T>

@@ -27,14 +27,14 @@ export type IconName = ComponentProps<typeof Ionicons>['name'];
 type TextKind = 'title' | 'heading' | 'subheading' | 'body' | 'label' | 'muted' | 'small' | 'caption';
 
 const textStyles: Record<TextKind, TextStyle> = {
-  title: { fontSize: 26, fontWeight: '800', color: colors.ink, letterSpacing: -0.4 },
-  heading: { fontSize: 18, fontWeight: '700', color: colors.ink },
-  subheading: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  title: { fontSize: 26, fontWeight: '700', color: colors.ink, letterSpacing: -0.3 },
+  heading: { fontSize: 18, fontWeight: '600', color: colors.ink },
+  subheading: { fontSize: 15, fontWeight: '600', color: colors.ink },
   body: { fontSize: 15, color: colors.text },
-  label: { fontSize: 13, fontWeight: '600', color: colors.text },
+  label: { fontSize: 13, fontWeight: '500', color: colors.text },
   muted: { fontSize: 14, color: colors.muted },
   small: { fontSize: 13, color: colors.muted },
-  caption: { fontSize: 11, fontWeight: '700', color: colors.subtle, letterSpacing: 0.6, textTransform: 'uppercase' },
+  caption: { fontSize: 11, fontWeight: '600', color: colors.subtle, letterSpacing: 0.6, textTransform: 'uppercase' },
 };
 
 export function T({ kind = 'body', style, children, numberOfLines }: { kind?: TextKind; style?: StyleProp<TextStyle>; children: ReactNode; numberOfLines?: number }) {
@@ -115,7 +115,7 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
       ]}
     >
       {loading ? <ActivityIndicator color={v.fg} size="small" /> : icon ? <Ionicons name={icon} size={small ? 16 : 18} color={v.fg} /> : null}
-      <Text style={{ color: v.fg, fontWeight: '700', fontSize: small ? 14 : 15 }}>{title}</Text>
+      <Text style={{ color: v.fg, fontWeight: '600', fontSize: small ? 14 : 15 }}>{title}</Text>
     </Pressable>
   );
 }
@@ -161,7 +161,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
         return (
           <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="tab" accessibilityState={{ selected: active }}
             style={[styles.pill, active && { backgroundColor: colors.ink, borderColor: colors.ink }]}>
-            <Text style={{ color: active ? '#fff' : colors.text, fontWeight: '600', fontSize: 14 }}>{o.label}{o.count ? ` · ${o.count}` : ''}</Text>
+            <Text style={{ color: active ? '#fff' : colors.text, fontWeight: '500', fontSize: 14 }}>{o.label}{o.count ? ` · ${o.count}` : ''}</Text>
           </Pressable>
         );
       })}
@@ -178,7 +178,7 @@ export function Chips<T extends string | number>({ value, options, onChange }: {
         return (
           <Pressable key={String(o.value)} onPress={() => onChange(o.value)} accessibilityRole="radio" accessibilityState={{ checked: active }}
             style={[styles.pill, active && { backgroundColor: colors.primarySoft, borderColor: colors.primary }]}>
-            <Text style={{ color: active ? colors.primaryDark : colors.text, fontWeight: active ? '700' : '500', fontSize: 14 }}>{o.label}</Text>
+            <Text style={{ color: active ? colors.primaryDark : colors.text, fontWeight: active ? '600' : '400', fontSize: 14 }}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -193,7 +193,7 @@ export function Badge({ label, tone = 'neutral', icon }: { label: string; tone?:
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: t.bg, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3 }}>
       {icon && <Ionicons name={icon} size={12} color={t.fg} />}
-      <Text style={{ color: t.fg, fontSize: 12, fontWeight: '700' }}>{label}</Text>
+      <Text style={{ color: t.fg, fontSize: 12, fontWeight: '600' }}>{label}</Text>
     </View>
   );
 }
@@ -204,7 +204,7 @@ export function Avatar({ name, color = colors.primary, size = 44, uri }: { name:
   }
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#fff', fontWeight: '800', fontSize: size * 0.36 }}>{initials(name)}</Text>
+      <Text style={{ color: '#fff', fontWeight: '600', fontSize: size * 0.36 }}>{initials(name)}</Text>
     </View>
   );
 }
@@ -219,7 +219,7 @@ export function Stat({ label, value, icon, tone = 'primary', hint, onPress }: { 
         </View>
         <View style={{ flex: 1 }}>
           <T kind="small" numberOfLines={2} style={{ fontSize: 12.5 }}>{label}</T>
-          <T kind="title" style={{ fontSize: 21, marginTop: 1 }} numberOfLines={1}>{value}</T>
+          <T kind="title" style={{ fontSize: 21, fontWeight: '600', marginTop: 1 }} numberOfLines={1}>{value}</T>
           {hint ? <T kind="small" style={{ fontSize: 11.5 }} numberOfLines={1}>{hint}</T> : null}
         </View>
       </View>
@@ -246,7 +246,7 @@ export function InfoRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingVertical: 9 }}>
       <T kind="muted">{label}</T>
-      {typeof value === 'string' || typeof value === 'number' ? <T kind="body" style={{ flexShrink: 1, textAlign: 'right', fontWeight: '600' }}>{value}</T> : value}
+      {typeof value === 'string' || typeof value === 'number' ? <T kind="body" style={{ flexShrink: 1, textAlign: 'right', fontWeight: '500' }}>{value}</T> : value}
     </View>
   );
 }
@@ -274,7 +274,7 @@ export function Banner({ tone = 'info', title, body, icon }: { tone?: Tone; titl
     <View style={{ flexDirection: 'row', gap: 10, backgroundColor: t.bg, borderRadius: radius.md, padding: space.md }}>
       <Ionicons name={icon ?? (tone === 'danger' ? 'alert-circle' : tone === 'success' ? 'checkmark-circle' : 'information-circle')} size={20} color={t.fg} />
       <View style={{ flex: 1, gap: 2 }}>
-        {title ? <Text style={{ color: t.fg, fontWeight: '700' }}>{title}</Text> : null}
+        {title ? <Text style={{ color: t.fg, fontWeight: '600' }}>{title}</Text> : null}
         <Text style={{ color: t.fg }}>{body}</Text>
       </View>
     </View>

@@ -115,7 +115,7 @@ export default function NewAppointmentScreen() {
             return (
               <Pressable key={x.local_start} onPress={() => setSlot(x.local_start)} accessibilityRole="radio" accessibilityState={{ checked: active }}
                 style={{ width: '22.5%', flexGrow: 1, paddingVertical: 10, alignItems: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: active ? colors.primary : colors.border, backgroundColor: active ? colors.primary : colors.surface }}>
-                <Text style={{ fontWeight: '700', color: active ? '#fff' : colors.text, fontSize: 13 }}>{time12(x.local_start)}</Text>
+                <Text style={{ fontWeight: '500', color: active ? '#fff' : colors.text, fontSize: 13 }}>{time12(x.local_start)}</Text>
               </Pressable>
             );
           })}

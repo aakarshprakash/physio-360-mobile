@@ -22,10 +22,10 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.subtle,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
-        tabBarLabelStyle: { fontWeight: '600', fontSize: 11 },
+        tabBarLabelStyle: { fontWeight: '500', fontSize: 11 },
         headerStyle: { backgroundColor: colors.bg },
         headerShadowVisible: false,
-        headerTitleStyle: { fontWeight: '800', color: colors.ink, fontSize: 20 },
+        headerTitleStyle: { fontWeight: '700', color: colors.ink, fontSize: 20 },
         headerTitleAlign: 'left',
       }}
     >

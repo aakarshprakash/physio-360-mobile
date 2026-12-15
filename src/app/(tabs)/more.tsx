@@ -14,14 +14,18 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
   {
     title: 'Front desk',
     items: [
+      { icon: 'chatbubbles-outline', title: 'Enquiries', subtitle: 'Calls, walk-ins and website leads to follow up', to: '/enquiries', perm: 'enquiries.manage' },
       { icon: 'globe-outline', title: 'Online bookings', subtitle: 'Confirm requests from your website & WhatsApp', to: '/bookings', perm: 'appointments.manage' },
       { icon: 'calendar-number-outline', title: 'Book appointment', subtitle: 'Find a free slot', to: '/appointment/new', perm: 'appointments.manage' },
       { icon: 'person-add-outline', title: 'Register patient', subtitle: 'Add a new patient record', to: '/patient/new', perm: 'patients.manage' },
     ],
   },
   {
-    title: 'Finance',
-    items: [{ icon: 'receipt-outline', title: 'Billing', subtitle: 'Invoices, dues and payments', to: '/billing', perm: 'billing.view' }],
+    title: 'Business',
+    items: [
+      { icon: 'receipt-outline', title: 'Billing', subtitle: 'Invoices, dues and payments', to: '/billing', perm: 'billing.view' },
+      { icon: 'bar-chart-outline', title: 'Reports', subtitle: 'Revenue, sessions and exports (Excel, PDF)', to: '/reports', perm: 'reports.view' },
+    ],
   },
   {
     title: 'Team & HR',

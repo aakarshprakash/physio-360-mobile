@@ -34,7 +34,7 @@ function RootNavigator() {
         screenOptions={{
           headerStyle: { backgroundColor: colors.bg },
           headerTintColor: colors.ink,
-          headerTitleStyle: { fontWeight: '700' },
+          headerTitleStyle: { fontWeight: '600' },
           headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: colors.bg },
@@ -54,7 +54,11 @@ function RootNavigator() {
           <Stack.Screen name="appointment/new" options={{ title: 'New appointment', presentation: 'modal' }} />
           <Stack.Screen name="patient/[id]" options={{ title: 'Patient' }} />
           <Stack.Screen name="patient/new" options={{ title: 'New patient', presentation: 'modal' }} />
-          <Stack.Screen name="patient/note" options={{ title: 'Treatment note', presentation: 'modal' }} />
+          <Stack.Screen name="patient/note" options={{ title: 'Session', presentation: 'modal' }} />
+          <Stack.Screen name="enquiries/index" options={{ title: 'Enquiries' }} />
+          <Stack.Screen name="enquiries/new" options={{ title: 'New enquiry', presentation: 'modal' }} />
+          <Stack.Screen name="enquiries/[id]" options={{ title: 'Enquiry' }} />
+          <Stack.Screen name="reports" options={{ title: 'Reports' }} />
           <Stack.Screen name="leave/index" options={{ title: 'Leave' }} />
           <Stack.Screen name="leave/apply" options={{ title: 'Apply for leave', presentation: 'modal' }} />
           <Stack.Screen name="attendance" options={{ title: 'My attendance' }} />

@@ -161,3 +161,81 @@ export interface OnlineBooking {
   patient: { id: number; full_name: string } | null;
   created_at: string;
 }
+
+export interface TreatmentPlan {
+  id: number;
+  title: string;
+  status: 'draft' | 'active' | 'completed' | 'cancelled';
+  start_date: string;
+  duration_weeks: number;
+  frequency_per_week: number;
+  planned_sessions: number;
+  sessions_done?: number;
+  completed_on: string | null;
+  outcome: string | null;
+  goals: string | null;
+  practitioner?: { id: number; name: string };
+}
+
+export interface Assessment {
+  id: number;
+  assessed_at: string;
+  chief_complaint: string;
+  pain_score: number | null;
+  diagnosis: string | null;
+  status: string;
+  practitioner?: { id: number; name: string };
+}
+
+export interface ClinicalNote {
+  id: number;
+  subjective: string | null;
+  objective: string | null;
+  assessment: string | null;
+  plan: string | null;
+  pain_score: number | null;
+  status: string;
+  treatments?: string[];
+  session_number?: number | null;
+  treatment_plan?: { id: number; title: string; planned_sessions: number } | null;
+  author?: { name: string };
+  created_at: string;
+}
+
+export type EnquiryStatus = 'new' | 'contacted' | 'follow_up' | 'converted' | 'lost';
+
+export interface Enquiry {
+  id: number;
+  branch_id: number;
+  name: string;
+  phone: string;
+  email: string | null;
+  source: string;
+  interest: string | null;
+  message: string | null;
+  status: EnquiryStatus;
+  lost_reason: string | null;
+  assignee?: { id: number; name: string } | null;
+  next_follow_up_at: string | null;
+  is_overdue: boolean;
+  last_contacted_at: string | null;
+  converted_patient?: { id: number; full_name: string; mrn: string } | null;
+  allowed_transitions: EnquiryStatus[];
+  activities?: { id: number; type: string; body: string | null; user: string | null; created_at: string }[];
+  created_at: string;
+}
+
+export interface Journey {
+  registered_on: string | null;
+  appointments: { total: number; completed: number; next: { id: number; starts_at: string } | null; in_clinic: { id: number; starts_at: string } | null };
+  billing: { balance_minor: number; unbilled_visits: number } | null;
+  clinical: {
+    assessments: number;
+    first_assessment_id: number | null;
+    latest_assessment_id: number | null;
+    plan: { id: number; title: string; status: string; planned_sessions: number; sessions_done: number; completed_on: string | null } | null;
+    sessions: number;
+    pain: { first: number | null; latest: number | null; readings: number };
+    discharged: boolean;
+  } | null;
+}
