@@ -46,3 +46,6 @@ example
 /credentials
 /dist
 .env.local
+
+# Release APKs (kept out of dist/, which expo export / eas update empties)
+/apk

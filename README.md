@@ -61,7 +61,7 @@ echo "sdk.dir=D:/tools/android-sdk" > android/local.properties
 #   android/gradle/wrapper/gradle-wrapper.properties -> distributionUrl=file\:///D:/tools/gradle-9.4.1-bin.zip
 rm -rf android/app/build/generated/assets/react          # when EXPO_PUBLIC_API_URL changes
 cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
-# -> android/app/build/outputs/apk/release/app-release.apk  (copied to dist/)
+# -> android/app/build/outputs/apk/release/app-release.apk  (copy it to apk/: `eas update` empties dist/)
 ```
 
 Build from `D:\physio-360\mobile` itself, not a `subst` drive: native module links are recorded
@@ -121,7 +121,7 @@ Rules:
   `version`.
 - **Deploy the backend first.** The app talks to the live API, so if an update relies on new
   API endpoints, deploy the backend before publishing.
-- **Builds from before OTA can't update.** APKs built before `expo-updates` was added (October
+- **Builds from before OTA can't update.** APKs built before `expo-updates` was added (December
   2026) never receive updates; install a new build once.
 - **Test builds receive updates too.** A test build pointed at a local server (emulator,
   `EXPO_PUBLIC_API_URL=...`) would also download production updates, which use the live API.
