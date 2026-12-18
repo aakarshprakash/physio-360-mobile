@@ -8,7 +8,7 @@ import { ROLE_LABELS } from '@/lib/format';
 import { colors } from '@/lib/theme';
 import type { Permission } from '@/lib/types';
 
-interface Entry { icon: IconName; title: string; subtitle: string; to: string; perm?: Permission }
+interface Entry { icon: IconName; title: string; subtitle: string; to: string; perm?: Permission; feature?: string }
 
 const SECTIONS: { title: string; items: Entry[] }[] = [
   {
@@ -27,9 +27,9 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
     title: 'Team & HR',
     items: [
       { icon: 'people-circle-outline', title: 'Team directory', subtitle: 'Staff, roles and who is in', to: '/staff', perm: 'staff.manage' },
-      { icon: 'airplane-outline', title: 'Leave', subtitle: 'Requests, balances and approvals', to: '/leave' },
-      { icon: 'time-outline', title: 'My attendance', subtitle: 'Monthly clock-in history', to: '/attendance' },
-      { icon: 'document-text-outline', title: 'My payslips', subtitle: 'Download monthly payslips', to: '/payslips' },
+      { icon: 'airplane-outline', title: 'Leave', subtitle: 'Requests, balances and approvals', to: '/leave', feature: 'hr_payroll' },
+      { icon: 'time-outline', title: 'My attendance', subtitle: 'Monthly clock-in history', to: '/attendance', feature: 'hr_payroll' },
+      { icon: 'document-text-outline', title: 'My payslips', subtitle: 'Download monthly payslips', to: '/payslips', feature: 'hr_payroll' },
     ],
   },
   {
@@ -66,7 +66,7 @@ export default function MoreScreen() {
       </Card>
 
       {SECTIONS.map((section) => {
-        const items = section.items.filter((i) => !i.perm || s.can(i.perm));
+        const items = section.items.filter((i) => (!i.perm || s.can(i.perm)) && (!i.feature || s.hasFeature(i.feature)));
         if (!items.length) return null;
         return (
           <View key={section.title} style={{ gap: 8 }}>

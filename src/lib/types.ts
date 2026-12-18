@@ -12,7 +12,16 @@ export type Permission =
 
 export interface Currency { code: string; symbol: string; exponent: number }
 
+/** What the clinic's plan includes. The server enforces it; the app only hides what would be refused. */
+export interface Entitlements {
+  plan_name: string | null;
+  is_trial: boolean;
+  is_free: boolean;
+  features: Record<string, boolean | string>;
+}
+
 export interface Session {
+  entitlements?: Entitlements;
   user: { id: number; name: string; email: string; phone: string | null; title: string | null; color: string; roles?: string[]; is_practitioner: boolean; branch_ids?: number[] };
   tenant: { id: number; name: string; slug: string; timezone: string; country_code: string; currency: Currency; logo_url?: string | null; phone?: string | null };
   branches: { id: number; name: string; code: string; city: string | null }[];

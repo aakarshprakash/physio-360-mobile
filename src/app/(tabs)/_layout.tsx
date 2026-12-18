@@ -14,7 +14,7 @@ function icon(name: IconName, focusedName: IconName) {
 
 /** Bottom tabs, shown according to the signed-in role's permissions. */
 export default function TabsLayout() {
-  const { can } = useAuth();
+  const { can, hasFeature } = useAuth();
 
   return (
     <Tabs
@@ -32,7 +32,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Home', headerShown: false, tabBarIcon: icon('home-outline', 'home') }} />
       <Tabs.Screen name="schedule" options={{ title: 'Schedule', tabBarIcon: icon('calendar-outline', 'calendar'), href: can('appointments.view') ? undefined : null }} />
       <Tabs.Screen name="patients" options={{ title: 'Patients', tabBarIcon: icon('people-outline', 'people'), href: can('patients.view') ? undefined : null }} />
-      <Tabs.Screen name="team" options={{ title: 'My work', tabBarIcon: icon('briefcase-outline', 'briefcase') }} />
+      <Tabs.Screen name="team" options={{ title: 'My work', tabBarIcon: icon('briefcase-outline', 'briefcase'), href: hasFeature('hr_payroll') ? undefined : null }} />
       <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('grid-outline', 'grid') }} />
     </Tabs>
   );

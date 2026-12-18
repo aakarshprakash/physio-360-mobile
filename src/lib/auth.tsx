@@ -14,6 +14,8 @@ interface AuthValue {
   refresh: () => Promise<Session | null>;
   can: (p: Permission) => boolean;
   canAny: (...p: Permission[]) => boolean;
+  /** Whether the clinic's plan includes a feature (true when the server sent no entitlements). */
+  hasFeature: (feature: string) => boolean;
   role: string;
 }
 
@@ -82,6 +84,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refresh,
       can: (p) => perms.has(p),
       canAny: (...ps) => ps.some((p) => perms.has(p)),
+      hasFeature: (feature) => {
+        if (!session?.entitlements) return true;
+        const value = session.entitlements.features[feature];
+        return value !== undefined && value !== false && value !== 'none';
+      },
       role: session?.user.roles?.[0] ?? '',
     };
   }, [session, signIn, signOut, refresh]);
@@ -96,8 +103,8 @@ export function useAuth(): AuthValue {
 }
 
 /** The signed-in session (only call inside the signed-in area). */
-export function useSession(): Session & { can: AuthValue['can']; canAny: AuthValue['canAny']; role: string } {
-  const { session, can, canAny, role } = useAuth();
+export function useSession(): Session & { can: AuthValue['can']; canAny: AuthValue['canAny']; hasFeature: AuthValue['hasFeature']; role: string } {
+  const { session, can, canAny, hasFeature, role } = useAuth();
   if (!session) throw new Error('No session');
-  return { ...session, can, canAny, role };
+  return { ...session, can, canAny, hasFeature, role };
 }

@@ -15,6 +15,9 @@ const METHODS = [
   { value: 'bank_transfer', label: 'Bank' },
 ];
 
+const random = () => Math.random().toString(36).slice(2, 12).padEnd(10, '0');
+const newPayKey = () => `${Date.now().toString(36)}-${random()}-${random()}`; // unique per clinic, not a secret
+
 interface InvoiceDetail {
   id: number; number: string | null; status: string; payment_status: string | null; issue_date: string | null; due_date: string | null;
   subtotal_minor: number; discount_minor: number; tax_minor: number; total_minor: number; amount_paid_minor: number; balance_minor: number;
@@ -31,6 +34,7 @@ export default function InvoiceScreen() {
   const [method, setMethod] = useState('upi');
   const [amount, setAmount] = useState('');
   const [reference, setReference] = useState('');
+  const [payKey, setPayKey] = useState(newPayKey); // a repeated request with the same key is recorded once
 
   const { data: inv, isLoading } = useQuery({ queryKey: ['invoice', id], queryFn: async () => (await api.get<{ data: InvoiceDetail }>(`/invoices/${id}`)).data });
 
@@ -44,9 +48,10 @@ export default function InvoiceScreen() {
     mutationFn: () => {
       const major = Number((amount || '').replace(/,/g, ''));
       if (!major || major <= 0) throw new Error('Enter the amount received.');
-      return api.post(`/invoices/${id}/payments`, { amount_minor: Math.round(major * 10 ** cur.exponent), method, reference: reference.trim() || null });
+      return api.post(`/invoices/${id}/payments`, { amount_minor: Math.round(major * 10 ** cur.exponent), method, reference: reference.trim() || null, idempotency_key: payKey });
     },
     onSuccess: () => {
+      setPayKey(newPayKey());
       setAmount('');
       setReference('');
       refresh();

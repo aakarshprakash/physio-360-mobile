@@ -39,13 +39,13 @@ export default function HomeScreen() {
   });
   const bookings = useQuery({
     queryKey: ['online-bookings', 'pending-count'],
-    queryFn: async () => (await api.get<{ data: OnlineBooking[]; meta: { counts: { pending: number } } }>('/online-bookings', { status: 'pending' })).meta.counts.pending,
+    queryFn: async () => (await api.get<{ data: OnlineBooking[]; meta: { counts: { pending: number } } }>('/online-bookings', { count_only: 1 })).meta.counts.pending,
     enabled: s.can('appointments.manage'),
   });
   const approvals = useQuery({
     queryKey: ['leave', 'team-pending'],
     queryFn: async () => (await api.get<{ data: LeaveRequest[] }>('/leave-requests', { scope: 'team', status: 'pending' })).data.length,
-    enabled: s.can('leave.approve'),
+    enabled: s.can('leave.approve') && s.hasFeature('hr_payroll'),
   });
 
   const refresh = () => {
@@ -63,7 +63,7 @@ export default function HomeScreen() {
     { icon: 'person-add-outline', label: 'New patient', to: '/patient/new', show: s.can('patients.manage') },
     { icon: 'globe-outline', label: 'Online', to: '/bookings', show: s.can('appointments.manage') },
     { icon: 'receipt-outline', label: 'Billing', to: '/billing', show: s.can('billing.view') },
-    { icon: 'airplane-outline', label: 'Leave', to: '/leave/apply', show: true },
+    { icon: 'airplane-outline', label: 'Leave', to: '/leave/apply', show: s.hasFeature('hr_payroll') },
     { icon: 'people-circle-outline', label: 'Team', to: '/staff', show: manager },
   ];
 
@@ -84,7 +84,7 @@ export default function HomeScreen() {
       </View>
 
       <View style={{ paddingHorizontal: 16, marginTop: -40, gap: 14 }}>
-        <ClockCard />
+        {s.hasFeature('hr_payroll') && <ClockCard />}
 
         {(!!bookings.data || !!approvals.data) && (
           <Card style={{ gap: 4, paddingVertical: 6 }}>
