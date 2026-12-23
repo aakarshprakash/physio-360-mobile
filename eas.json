@@ -5,7 +5,7 @@
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://api.physio.peoplenex.online" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://api.getphysio360.com" }
     },
     "production": { "autoIncrement": true }
   },

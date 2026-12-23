@@ -87,7 +87,7 @@
             "./plugins/withShortCmakeObjectPaths"
         ],
         "extra": {
-            "apiUrl": "https://api.physio.peoplenex.online"
+            "apiUrl": "https://api.getphysio360.com"
         },
         "experiments": {
             "typedRoutes": true,
