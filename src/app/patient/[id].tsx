@@ -21,6 +21,7 @@ const CATEGORIES = [
   { value: 'referral', label: 'Referral' },
   { value: 'prescription', label: 'Prescription' },
   { value: 'insurance', label: 'Insurance' },
+  { value: 'identity', label: 'ID proof' },
   { value: 'other', label: 'Other / photo' },
 ];
 

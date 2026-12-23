@@ -8,7 +8,9 @@ import { useSession } from '@/lib/auth';
 import { dayLabel, time12 } from '@/lib/format';
 import type { Appointment, AppointmentStatus } from '@/lib/types';
 
-const ACTIONS: Partial<Record<AppointmentStatus, { label: string; icon: 'checkmark-circle-outline' | 'enter-outline' | 'play-outline' | 'checkmark-done-outline' | 'close-circle-outline' | 'person-remove-outline'; variant?: 'primary' | 'outline' | 'danger' }>> = {
+const ACTIONS: Partial<Record<AppointmentStatus, { label: string; icon: 'checkmark-circle-outline' | 'enter-outline' | 'play-outline' | 'checkmark-done-outline' | 'close-circle-outline' | 'person-remove-outline' | 'arrow-undo-outline'; variant?: 'primary' | 'outline' | 'danger' }>> = {
+  // Only offered from no_show (AppointmentStatus::allowedTransitions).
+  scheduled: { label: 'Undo no-show', icon: 'arrow-undo-outline', variant: 'outline' },
   confirmed: { label: 'Confirm', icon: 'checkmark-circle-outline', variant: 'outline' },
   checked_in: { label: 'Check in', icon: 'enter-outline' },
   in_progress: { label: 'Start session', icon: 'play-outline' },
@@ -59,8 +61,8 @@ export default function AppointmentScreen() {
   };
 
   const actions = s.can('appointments.manage') ? a.allowed_transitions.filter((t) => ACTIONS[t]) : [];
-  const primary = actions.filter((t) => !['cancelled', 'no_show', 'confirmed'].includes(t));
-  const secondary = actions.filter((t) => ['cancelled', 'no_show', 'confirmed'].includes(t));
+  const primary = actions.filter((t) => !['cancelled', 'no_show', 'confirmed', 'scheduled'].includes(t));
+  const secondary = actions.filter((t) => ['cancelled', 'no_show', 'confirmed', 'scheduled'].includes(t));
 
   return (
     <Screen>
